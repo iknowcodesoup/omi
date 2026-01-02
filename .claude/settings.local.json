@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(wc:*)",
+      "Bash(cat:*)",
+      "Bash(lean-spec tokens remove-1200-minute-limit:*)",
+      "Bash(lean-spec list:*)",
+      "Bash(lean-spec board:*)",
+      "Bash(lean-spec create:*)",
+      "Bash(dir:*)",
+      "Bash(lean-spec update:*)",
+      "Bash(lean-spec view:*)",
+      "Bash(lean-spec tokens:*)"
+    ]
+  }
+}
