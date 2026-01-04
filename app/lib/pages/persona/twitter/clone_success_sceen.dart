@@ -1,4 +1,3 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:omi/gen/assets.gen.dart';
@@ -26,18 +25,9 @@ class CloneSuccessScreen extends StatefulWidget {
 
 class _CloneSuccessScreenState extends State<CloneSuccessScreen> {
   void _handleNavigation() async {
-    final user = FirebaseAuth.instance.currentUser;
-
-    // If user is not anonymous (signed in with Google/Apple), they came from create/update flow
-    if (user != null && !user.isAnonymous) {
-      Navigator.pop(context);
-      Navigator.pop(context);
-      Navigator.pop(context);
-    } else {
-      // Anonymous user, just go to profile
-      Provider.of<PersonaProvider>(context, listen: false).setRouting(widget.routing);
-      routeToPage(context, const PersonaProfilePage(), replace: true);
-    }
+    // Single-user mode: Always go to profile
+    Provider.of<PersonaProvider>(context, listen: false).setRouting(widget.routing);
+    routeToPage(context, const PersonaProfilePage(), replace: true);
   }
 
   @override
@@ -62,12 +52,11 @@ class _CloneSuccessScreenState extends State<CloneSuccessScreen> {
                     const Spacer(flex: 2),
                     SvgPicture.asset(Assets.images.checkbox),
                     const SizedBox(height: 24),
-                    Text(
-                      FirebaseAuth.instance.currentUser?.isAnonymous == false
-                          ? 'X Connected Successfully!'
-                          : 'Your Omi clone is\nverified and live!',
+                    const Text(
+                      // Single-user mode: Always show verified message
+                      'Your Omi clone is\nverified and live!',
                       textAlign: TextAlign.center,
-                      style: const TextStyle(
+                      style: TextStyle(
                         color: Colors.white,
                         fontSize: 24,
                         fontWeight: FontWeight.bold,
@@ -179,8 +168,8 @@ class _CloneSuccessScreenState extends State<CloneSuccessScreen> {
                           )
                         : const SizedBox(),
                     const Spacer(flex: 2),
-                    if (FirebaseAuth.instance.currentUser?.isAnonymous == true)
-                      Padding(
+                    // Single-user mode: Always show chat button
+                    Padding(
                         padding: const EdgeInsets.only(bottom: 10),
                         child: ElevatedButton(
                           onPressed: () async {
@@ -210,9 +199,8 @@ class _CloneSuccessScreenState extends State<CloneSuccessScreen> {
                         provider.onTwitterVerifiedCompleted();
                       },
                       child: Text(
-                        FirebaseAuth.instance.currentUser?.isAnonymous == false
-                            ? 'Continue creating your persona'
-                            : 'Share public link',
+                        // Single-user mode: Always show share link
+                        'Share public link',
                         style: TextStyle(
                           fontSize: 18,
                           color: Colors.white.withOpacity(0.6),

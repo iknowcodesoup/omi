@@ -53,13 +53,13 @@ List<String> getConversationAudioUrls({
 }
 
 Future<Map<String, String>> getAudioHeaders() async {
-  return await buildHeaders(requireAuthCheck: true);
+  return await buildHeaders();
 }
 
 /// Pre-cache audio files for a conversation.
 Future<void> precacheConversationAudio(String conversationId) async {
   try {
-    final headers = await buildHeaders(requireAuthCheck: true);
+    final headers = await buildHeaders();
     await makeApiCall(
       url: '${Env.apiBaseUrl}v1/sync/audio/$conversationId/precache',
       headers: headers,
@@ -75,7 +75,7 @@ Future<void> precacheConversationAudio(String conversationId) async {
 /// Returns direct GCS URLs when cached, or null for uncached files.
 Future<List<AudioFileUrlInfo>> getConversationAudioSignedUrls(String conversationId) async {
   try {
-    final headers = await buildHeaders(requireAuthCheck: true);
+    final headers = await buildHeaders();
     final response = await makeApiCall(
       url: '${Env.apiBaseUrl}v1/sync/audio/$conversationId/urls',
       headers: headers,

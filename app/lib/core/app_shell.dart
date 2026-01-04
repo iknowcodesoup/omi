@@ -11,7 +11,6 @@ import 'package:omi/pages/settings/clickup_settings_page.dart';
 import 'package:omi/pages/settings/github_settings_page.dart';
 import 'package:omi/pages/settings/wrapped_2025_page.dart';
 import 'package:omi/providers/app_provider.dart';
-import 'package:omi/providers/auth_provider.dart';
 import 'package:omi/providers/home_provider.dart';
 import 'package:omi/providers/message_provider.dart';
 import 'package:omi/providers/people_provider.dart';
@@ -364,29 +363,27 @@ class _AppShellState extends State<AppShell> {
     initDeepLinks();
 
     WidgetsBinding.instance.addPostFrameCallback((_) async {
-      if (context.read<AuthenticationProvider>().isSignedIn()) {
-        context.read<HomeProvider>().setupHasSpeakerProfile();
-        context.read<HomeProvider>().setupUserPrimaryLanguage();
-        context.read<UserProvider>().initialize();
-        context.read<PeopleProvider>().initialize();
-        try {
-          await PlatformManager.instance.intercom.loginIdentifiedUser(SharedPreferencesUtil().uid);
-        } catch (e) {
-          debugPrint('Failed to login to Intercom: $e');
-        }
+      // Single-user mode: always initialize providers (no auth check)
+      context.read<HomeProvider>().setupHasSpeakerProfile();
+      context.read<HomeProvider>().setupUserPrimaryLanguage();
+      context.read<UserProvider>().initialize();
+      context.read<PeopleProvider>().initialize();
 
-        context.read<MessageProvider>().setMessagesFromCache();
-        context.read<AppProvider>().setAppsFromCache();
-        context.read<MessageProvider>().refreshMessages();
-        context.read<UsageProvider>().fetchSubscription();
-        context.read<TaskIntegrationProvider>().loadFromBackend();
-
-        NotificationService.instance.saveNotificationToken();
-      } else {
-        if (!PlatformManager.instance.isAnalyticsSupported) {
+      try {
+        if (PlatformManager.instance.isAnalyticsSupported) {
           await PlatformManager.instance.intercom.loginUnidentifiedUser();
         }
+      } catch (e) {
+        debugPrint('Failed to login to Intercom: $e');
       }
+
+      context.read<MessageProvider>().setMessagesFromCache();
+      context.read<AppProvider>().setAppsFromCache();
+      context.read<MessageProvider>().refreshMessages();
+      context.read<UsageProvider>().fetchSubscription();
+      context.read<TaskIntegrationProvider>().loadFromBackend();
+
+      NotificationService.instance.saveNotificationToken();
       PlatformManager.instance.intercom.setUserAttributes();
     });
     super.initState();

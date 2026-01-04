@@ -41,6 +41,12 @@ from routers import (
     goals,
 )
 
+# V2 routers (single-user, no auth)
+from routers.v2 import conversations as v2_conversations
+from routers.v2 import memories as v2_memories
+from routers.v2 import chat as v2_chat
+from routers.v2 import settings as v2_settings
+
 from utils.other.timeout import TimeoutMiddleware
 
 if os.environ.get('SERVICE_ACCOUNT_JSON'):
@@ -91,6 +97,12 @@ app.include_router(wrapped.router)
 app.include_router(folders.router)
 app.include_router(knowledge_graph.router)
 app.include_router(goals.router)
+
+# V2 API (single-user, no auth)
+app.include_router(v2_conversations.router)
+app.include_router(v2_memories.router)
+app.include_router(v2_chat.router)
+app.include_router(v2_settings.router)
 
 
 methods_timeout = {

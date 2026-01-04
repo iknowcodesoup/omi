@@ -4,9 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:omi/backend/http/http_pool_manager.dart';
-import 'package:omi/backend/preferences.dart';
 import 'package:omi/env/env.dart';
-import 'package:omi/services/auth_service.dart';
 import 'package:omi/utils/logger.dart';
 import 'package:http/http.dart' as http;
 import 'package:omi/utils/platform/platform_manager.dart';
@@ -21,33 +19,10 @@ class ApiClient {
   }
 }
 
-Future<String> getAuthHeader() async {
-  DateTime? expiry = DateTime.fromMillisecondsSinceEpoch(SharedPreferencesUtil().tokenExpirationTime);
-  bool hasAuthToken = SharedPreferencesUtil().authToken.isNotEmpty;
-
-  bool isExpirationDateValid = !(expiry.isBefore(DateTime.now()) ||
-      expiry.isAtSameMomentAs(DateTime.fromMillisecondsSinceEpoch(0)) ||
-      (expiry.isBefore(DateTime.now().add(const Duration(minutes: 5))) && expiry.isAfter(DateTime.now())));
-
-  if (!hasAuthToken || !isExpirationDateValid) {
-    SharedPreferencesUtil().authToken = await AuthService.instance.getIdToken() ?? '';
-  }
-
-  if (!hasAuthToken) {
-    if (AuthService.instance.isSignedIn()) {
-      // should only throw if the user is signed in but the token is not found
-      // if the user is not signed in, the token will always be empty
-      throw Exception('No auth token found');
-    }
-  }
-  return 'Bearer ${SharedPreferencesUtil().authToken}';
-}
-
 /// Builds common headers for API and WebSocket requests
 /// Centralizes header logic for easy maintenance and consistency
-/// Automatically adds Authorization header if required
+/// Single-user mode: No authentication headers required
 Future<Map<String, String>> buildHeaders({
-  required bool requireAuthCheck,
   Map<String, String> fromHeaders = const {},
 }) async {
   final headers = <String, String>{
@@ -58,18 +33,7 @@ Future<Map<String, String>> buildHeaders({
     ...fromHeaders,
   };
 
-  if (requireAuthCheck) {
-    headers['Authorization'] = await getAuthHeader();
-  }
-
   return headers;
-}
-
-bool _isRequiredAuthCheck(String url) {
-  if (url.contains(Env.apiBaseUrl!)) {
-    return true;
-  }
-  return false;
 }
 
 Future<http.StreamedResponse> makeRawApiCall({
@@ -77,10 +41,7 @@ Future<http.StreamedResponse> makeRawApiCall({
   required String method,
   Map<String, String> headers = const {},
 }) async {
-  final builtHeaders = await buildHeaders(
-    requireAuthCheck: _isRequiredAuthCheck(url),
-    fromHeaders: headers,
-  );
+  final builtHeaders = await buildHeaders(fromHeaders: headers);
   var request = http.Request(method, Uri.parse(url));
   request.headers.addAll(builtHeaders);
   return HttpPoolManager.instance.sendStreaming(request);
@@ -95,11 +56,7 @@ Future<http.Response?> makeApiCall({
   int? retries,
 }) async {
   try {
-    final bool requireAuthCheck = _isRequiredAuthCheck(url);
-    Map<String, String> builtHeaders = await buildHeaders(
-      requireAuthCheck: requireAuthCheck,
-      fromHeaders: headers,
-    );
+    Map<String, String> builtHeaders = await buildHeaders(fromHeaders: headers);
 
     final effectiveTimeout = timeout ?? (method == 'GET' ? ApiClient.requestTimeoutRead : ApiClient.requestTimeoutWrite);
     final effectiveRetries = retries ?? 1;
@@ -109,32 +66,6 @@ Future<http.Response?> makeApiCall({
       timeout: effectiveTimeout,
       retries: effectiveRetries,
     );
-
-    if (requireAuthCheck && response.statusCode == 401) {
-      Logger.log('Token expired on 1st attempt');
-      SharedPreferencesUtil().authToken = await AuthService.instance.getIdToken() ?? '';
-      if (SharedPreferencesUtil().authToken.isNotEmpty) {
-        builtHeaders = await buildHeaders(
-          requireAuthCheck: requireAuthCheck,
-          fromHeaders: headers,
-        );
-        response = await HttpPoolManager.instance.send(
-          () => _buildRequest(url, builtHeaders, body, method),
-          timeout: effectiveTimeout,
-          retries: 0,
-        );
-        Logger.log('Token refreshed and request retried');
-        if (response.statusCode == 401) {
-          await AuthService.instance.signOut();
-          Logger.handle(Exception('Authentication failed. Please sign in again.'), StackTrace.current,
-              message: 'Authentication failed. Please sign in again.');
-        }
-      } else {
-        await AuthService.instance.signOut();
-        Logger.handle(Exception('Authentication failed. Please sign in again.'), StackTrace.current,
-            message: 'Authentication failed. Please sign in again.');
-      }
-    }
 
     return response;
   } catch (e, stackTrace) {
@@ -168,10 +99,7 @@ Future<http.Response> makeMultipartApiCall({
   String method = 'POST',
 }) async {
   try {
-    final builtHeaders = await buildHeaders(
-      requireAuthCheck: _isRequiredAuthCheck(url),
-      fromHeaders: headers,
-    );
+    final builtHeaders = await buildHeaders(fromHeaders: headers);
 
     var request = http.MultipartRequest(method, Uri.parse(url));
     request.headers.addAll(builtHeaders);
@@ -205,10 +133,7 @@ Stream<String> makeStreamingApiCall({
   String method = 'POST',
 }) async* {
   try {
-    final builtHeaders = await buildHeaders(
-      requireAuthCheck: _isRequiredAuthCheck(url),
-      fromHeaders: headers,
-    );
+    final builtHeaders = await buildHeaders(fromHeaders: headers);
 
     var request = http.Request(method, Uri.parse(url));
     request.headers.addAll(builtHeaders);
@@ -263,10 +188,7 @@ Stream<String> makeMultipartStreamingApiCall({
   String fileFieldName = 'files',
 }) async* {
   try {
-    final builtHeaders = await buildHeaders(
-      requireAuthCheck: _isRequiredAuthCheck(url),
-      fromHeaders: headers,
-    );
+    final builtHeaders = await buildHeaders(fromHeaders: headers);
 
     var request = http.MultipartRequest('POST', Uri.parse(url));
     request.headers.addAll(builtHeaders);

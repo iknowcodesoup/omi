@@ -1,6 +1,5 @@
 import 'dart:math';
 
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:omi/backend/preferences.dart';
@@ -184,7 +183,7 @@ class _OnboardingWrapperState extends State<OnboardingWrapper> with TickerProvid
   Widget build(BuildContext context) {
     List<Widget> pages = [
       AuthComponent(
-        onSignIn: () {
+        goNext: () {
           SharedPreferencesUtil().hasOmiDevice = true;
           SharedPreferencesUtil().verifiedPersonaId = null;
           MixpanelManager().onboardingStepCompleted('Auth');
@@ -199,10 +198,11 @@ class _OnboardingWrapperState extends State<OnboardingWrapper> with TickerProvid
       ),
       NameWidget(goNext: () {
         _goNext(); // Go to Primary Language page
+        // Single-user mode: No auth, use placeholder values for analytics
         IntercomManager.instance.updateUser(
-          FirebaseAuth.instance.currentUser!.email,
-          FirebaseAuth.instance.currentUser!.displayName,
-          FirebaseAuth.instance.currentUser!.uid,
+          SharedPreferencesUtil().email.isEmpty ? 'user@localhost' : SharedPreferencesUtil().email,
+          SharedPreferencesUtil().givenName.isEmpty ? 'User' : SharedPreferencesUtil().givenName,
+          'single-user',
         );
         MixpanelManager().onboardingStepCompleted('Name');
       }),

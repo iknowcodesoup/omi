@@ -167,8 +167,8 @@ class Message(Base):
     content = Column(Text, nullable=False)
     created_at = Column(DateTime, nullable=False, default=datetime.utcnow)
 
-    # Message metadata
-    metadata = Column(JSON, nullable=True)
+    # Message metadata (renamed from metadata to avoid SQLAlchemy reserved attribute)
+    message_metadata = Column(JSON, nullable=True)
 
     # Relationship to session
     session = relationship("ChatSession", back_populates="messages")

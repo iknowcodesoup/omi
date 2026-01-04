@@ -68,7 +68,7 @@ class PureSocket implements IPureSocket {
     }
 
     debugPrint("request wss ${url}");
-    final headers = await buildHeaders(requireAuthCheck: true);
+    final headers = await buildHeaders();
 
     _channel = IOWebSocketChannel.connect(
       url,

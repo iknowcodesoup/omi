@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:omi/desktop/pages/desktop_home_page.dart';
 import 'package:omi/desktop/pages/onboarding/screens/desktop_auth_screen.dart';
 import 'package:omi/desktop/pages/onboarding/screens/desktop_name_screen.dart';
@@ -144,10 +143,11 @@ class _DesktopOnboardingWrapperState extends State<DesktopOnboardingWrapper> wit
       context.read<HomeProvider>().setupHasSpeakerProfile();
     }
     IntercomManager.instance.loginIdentifiedUser(SharedPreferencesUtil().uid);
+    // Single-user mode: No auth, use placeholder values for analytics
     IntercomManager.instance.updateUser(
-      FirebaseAuth.instance.currentUser!.email,
-      FirebaseAuth.instance.currentUser!.displayName,
-      FirebaseAuth.instance.currentUser!.uid,
+      SharedPreferencesUtil().email.isEmpty ? 'user@localhost' : SharedPreferencesUtil().email,
+      SharedPreferencesUtil().givenName.isEmpty ? 'User' : SharedPreferencesUtil().givenName,
+      'single-user',
     );
     _nextStep();
   }

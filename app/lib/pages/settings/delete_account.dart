@@ -1,4 +1,3 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:omi/backend/http/api/users.dart';
 import 'package:omi/backend/preferences.dart';
@@ -34,7 +33,7 @@ class _DeleteAccountState extends State<DeleteAccount> {
     MixpanelManager().deleteAccountConfirmed();
     MixpanelManager().deleteUser();
     await deleteAccount();
-    await FirebaseAuth.instance.signOut();
+    // Single-user mode: No Firebase auth to sign out from
     await WalFileManager.clearAll();
     SharedPreferencesUtil().clear();
     setState(() {

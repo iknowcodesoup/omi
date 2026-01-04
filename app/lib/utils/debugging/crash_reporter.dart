@@ -40,3 +40,45 @@ abstract class CrashReporter {
   /// Check if platform supports crash reporting
   bool get isSupported;
 }
+
+/// No-op crash reporter for single-user mode (Firebase Crashlytics removed)
+class NoOpCrashReporter implements CrashReporter {
+  static final NoOpCrashReporter _instance = NoOpCrashReporter._internal();
+  factory NoOpCrashReporter() => _instance;
+  NoOpCrashReporter._internal();
+
+  static NoOpCrashReporter get instance => _instance;
+
+  @override
+  void identifyUser(String email, String name, String userId) {}
+
+  @override
+  void logInfo(String message) {}
+
+  @override
+  void logError(String message) {}
+
+  @override
+  void logWarn(String message) {}
+
+  @override
+  void logDebug(String message) {}
+
+  @override
+  void logVerbose(String message) {}
+
+  @override
+  void setUserAttribute(String key, String value) {}
+
+  @override
+  void setEnabled(bool isEnabled) {}
+
+  @override
+  Future<void> reportCrash(Object exception, StackTrace stackTrace, {Map<String, String>? userAttributes}) async {}
+
+  @override
+  NavigatorObserver? getNavigatorObserver() => null;
+
+  @override
+  bool get isSupported => false;
+}

@@ -1,11 +1,8 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:omi/backend/preferences.dart';
 import 'package:omi/gen/assets.gen.dart';
-import 'package:omi/pages/onboarding/wrapper.dart';
 import 'package:omi/pages/persona/persona_provider.dart';
 import 'package:omi/pages/persona/twitter/verify_identity_screen.dart';
-import 'package:omi/services/auth_service.dart';
 import 'package:omi/utils/other/temp.dart';
 import 'package:provider/provider.dart';
 
@@ -175,10 +172,7 @@ class _SocialHandleScreenState extends State<SocialHandleScreen> {
                             FocusScope.of(context).unfocus();
                             if (_formKey.currentState!.validate()) {
                               provider.setIsLoading(true);
-                              if (FirebaseAuth.instance.currentUser == null) {
-                                debugPrint('User is not signed in, signing in anonymously');
-                                await AuthService.instance.signInAnonymously();
-                              }
+                              // Single-user mode: No auth required
                               var handle = _controller.text.trim();
                               SharedPreferencesUtil().hasOmiDevice = false;
                               Provider.of<PersonaProvider>(context, listen: false).setRouting(widget.routing);
@@ -214,22 +208,8 @@ class _SocialHandleScreenState extends State<SocialHandleScreen> {
                                 ),
                         ),
                         SizedBox(height: MediaQuery.of(context).textScaleFactor > 1.0 ? 18 : 32),
-                        FirebaseAuth.instance.currentUser == null || FirebaseAuth.instance.currentUser!.isAnonymous
-                            ? TextButton(
-                                onPressed: () async {
-                                  FocusScope.of(context).unfocus();
-                                  routeToPage(context, const OnboardingWrapper());
-                                },
-                                child: const Text(
-                                  'Connect Omi Device',
-                                  style: TextStyle(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: 18,
-                                  ),
-                                ),
-                              )
-                            : const SizedBox(),
+                        // Single-user mode: Auth-based onboarding link removed
+                        const SizedBox(),
                         const Spacer(flex: 1),
                       ],
                     ),
