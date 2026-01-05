@@ -21,8 +21,15 @@ from routers.v2 import memories as v2_memories
 from routers.v2 import chat as v2_chat
 from routers.v2 import settings as v2_settings
 
-# V1/v4 routers needed for transcription
-from routers import transcribe
+# V1/v4 routers needed for transcription (optional)
+# Disabled for now due to complex dependencies (opuslib requires system Opus library, lc3py not available on Windows)
+# try:
+#     from routers import transcribe
+#     TRANSCRIBE_AVAILABLE = True
+# except (ImportError, Exception) as e:
+#     print(f"Warning: Transcribe router not available: {e}")
+#     TRANSCRIBE_AVAILABLE = False
+TRANSCRIBE_AVAILABLE = False
 
 from utils.other.timeout import TimeoutMiddleware
 
@@ -40,7 +47,10 @@ app = FastAPI(
 init_database()
 
 # Transcription WebSocket endpoint (needed for audio streaming)
-app.include_router(transcribe.router)
+if TRANSCRIBE_AVAILABLE:
+    app.include_router(transcribe.router)
+else:
+    print("Warning: Transcription endpoint not available due to missing dependencies")
 
 # V2 API routes (single-user, no auth)
 app.include_router(v2_conversations.router)

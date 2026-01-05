@@ -1,11 +1,10 @@
-import 'dart:typed_data';
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:omi/backend/schema/bt_device/bt_device.dart';
 import 'package:omi/utils/audio/wav_bytes.dart';
-import 'package:opus_dart/opus_dart.dart';
 
 abstract class IAudioTranscoder {
   Uint8List transcode(Uint8List audioData);
@@ -87,45 +86,8 @@ class PcmToWavTranscoder implements IAudioTranscoder {
   String get fileExtension => 'wav';
 }
 
-class OpusToWavTranscoder implements IAudioTranscoder {
-  final int sampleRate;
-  final int channels;
-  final SimpleOpusDecoder _decoder;
-
-  OpusToWavTranscoder({
-    this.sampleRate = 16000,
-    this.channels = 1,
-  }) : _decoder = SimpleOpusDecoder(sampleRate: sampleRate, channels: channels);
-
-  @override
-  Uint8List transcode(Uint8List opusData) {
-    final pcmSamples = _decoder.decode(input: opusData);
-    return WavBytesUtil.getUInt8ListBytes(pcmSamples.toList(), sampleRate);
-  }
-
-  @override
-  Uint8List transcodeFrames(List<Uint8List> frames) {
-    final List<int> allPcmSamples = [];
-    for (final frame in frames) {
-      try {
-        final pcmSamples = _decoder.decode(input: frame);
-        allPcmSamples.addAll(pcmSamples);
-      } catch (e) {
-        debugPrint('[OpusToWav] Failed to decode frame: $e');
-      }
-    }
-    return WavBytesUtil.getUInt8ListBytes(allPcmSamples, sampleRate);
-  }
-
-  @override
-  String get outputFormat => 'wav';
-
-  @override
-  String get mimeType => 'audio/wav';
-
-  @override
-  String get fileExtension => 'wav';
-}
+// OpusToWavTranscoder removed - LC3-only support (Spec 002)
+// Use Lc3ToWavTranscoder for offline mode on Android 13+
 
 /// Transcoder that outputs raw PCM bytes (no WAV header)
 /// Used for streaming WebSocket APIs that expect raw audio
@@ -163,124 +125,9 @@ class RawPcmTranscoder implements IAudioTranscoder {
   String get fileExtension => 'pcm';
 }
 
-/// Transcoder that decodes Opus to raw PCM bytes (no WAV header)
-/// Used for streaming WebSocket APIs that expect raw audio
-class OpusToRawPcmTranscoder implements IAudioTranscoder {
-  final int sampleRate;
-  final int channels;
-  final SimpleOpusDecoder _decoder;
+// OpusToRawPcmTranscoder removed - LC3-only support (Spec 002)
 
-  OpusToRawPcmTranscoder({
-    this.sampleRate = 16000,
-    this.channels = 1,
-  }) : _decoder = SimpleOpusDecoder(sampleRate: sampleRate, channels: channels);
-
-  @override
-  Uint8List transcode(Uint8List opusData) {
-    final pcmSamples = _decoder.decode(input: opusData);
-    // Convert Int16List to Uint8List (little-endian)
-    final bytes = Uint8List(pcmSamples.length * 2);
-    final byteData = ByteData.view(bytes.buffer);
-    for (int i = 0; i < pcmSamples.length; i++) {
-      byteData.setInt16(i * 2, pcmSamples[i], Endian.little);
-    }
-    return bytes;
-  }
-
-  @override
-  Uint8List transcodeFrames(List<Uint8List> frames) {
-    final List<int> allPcmSamples = [];
-    for (final frame in frames) {
-      try {
-        final pcmSamples = _decoder.decode(input: frame);
-        allPcmSamples.addAll(pcmSamples);
-      } catch (e) {
-        debugPrint('[OpusToRawPcm] Failed to decode frame: $e');
-      }
-    }
-    // Convert to bytes (little-endian 16-bit)
-    final bytes = Uint8List(allPcmSamples.length * 2);
-    final byteData = ByteData.view(bytes.buffer);
-    for (int i = 0; i < allPcmSamples.length; i++) {
-      byteData.setInt16(i * 2, allPcmSamples[i], Endian.little);
-    }
-    return bytes;
-  }
-
-  @override
-  String get outputFormat => 'pcm';
-
-  @override
-  String get mimeType => 'audio/pcm';
-
-  @override
-  String get fileExtension => 'pcm';
-}
-
-class OpusFramesToWavTranscoder implements IAudioTranscoder {
-  final int sampleRate;
-  final int channels;
-  final int frameSizeBytes;
-  final SimpleOpusDecoder _decoder;
-
-  OpusFramesToWavTranscoder({
-    this.sampleRate = 16000,
-    this.channels = 1,
-    this.frameSizeBytes = 80,
-  }) : _decoder = SimpleOpusDecoder(sampleRate: sampleRate, channels: channels);
-
-  @override
-  Uint8List transcode(Uint8List opusFramesData) {
-    final List<int> allPcmSamples = [];
-
-    int offset = 0;
-    while (offset + frameSizeBytes <= opusFramesData.length) {
-      final frame = opusFramesData.sublist(offset, offset + frameSizeBytes);
-      try {
-        final pcmSamples = _decoder.decode(input: Uint8List.fromList(frame));
-        allPcmSamples.addAll(pcmSamples);
-      } catch (e) {
-        debugPrint('[OpusFramesToWav] Failed to decode frame at offset $offset: $e');
-      }
-      offset += frameSizeBytes;
-    }
-
-    if (offset < opusFramesData.length) {
-      final remainingFrame = opusFramesData.sublist(offset);
-      try {
-        final pcmSamples = _decoder.decode(input: Uint8List.fromList(remainingFrame));
-        allPcmSamples.addAll(pcmSamples);
-      } catch (e) {
-        debugPrint('[OpusFramesToWav] Failed to decode remaining frame: $e');
-      }
-    }
-
-    return WavBytesUtil.getUInt8ListBytes(allPcmSamples, sampleRate);
-  }
-
-  @override
-  Uint8List transcodeFrames(List<Uint8List> frames) {
-    final List<int> allPcmSamples = [];
-    for (final frame in frames) {
-      try {
-        final pcmSamples = _decoder.decode(input: frame);
-        allPcmSamples.addAll(pcmSamples);
-      } catch (e) {
-        debugPrint('[OpusFramesToWav] Failed to decode frame: $e');
-      }
-    }
-    return WavBytesUtil.getUInt8ListBytes(allPcmSamples, sampleRate);
-  }
-
-  @override
-  String get outputFormat => 'wav';
-
-  @override
-  String get mimeType => 'audio/wav';
-
-  @override
-  String get fileExtension => 'wav';
-}
+// OpusFramesToWavTranscoder removed - LC3-only support (Spec 002)
 
 /// LC3 to raw PCM transcoder using Android native MediaCodec
 /// LC3 codec parameters: 30 bytes per frame, 10ms frame duration, 16kHz sample rate
@@ -435,6 +282,14 @@ class Lc3ToWavTranscoder implements IAudioTranscoder {
 }
 
 class AudioTranscoderFactory {
+  /// Creates transcoder for WAV output (LC3-only support for offline mode)
+  ///
+  /// **IMPORTANT**: Offline mode requires Android 13+ for LC3 codec support.
+  /// Use [supportsNativeLc3()] to check platform compatibility before calling.
+  ///
+  /// Supported codecs:
+  /// - LC3 (lc3FS1030): Requires Android 13+ (API 33)
+  /// - PCM (pcm8, pcm16): Fallback for raw audio
   static IAudioTranscoder createToWav({
     required BleAudioCodec sourceCodec,
     required int sampleRate,
@@ -445,18 +300,19 @@ class AudioTranscoderFactory {
         return PcmToWavTranscoder(sampleRate: 8000, channels: channels);
       case BleAudioCodec.pcm16:
         return PcmToWavTranscoder(sampleRate: sampleRate, channels: channels);
-      case BleAudioCodec.opus:
-      case BleAudioCodec.opusFS320:
-        return OpusToWavTranscoder(sampleRate: sampleRate, channels: channels);
       case BleAudioCodec.lc3FS1030:
         return Lc3ToWavTranscoder(sampleRate: sampleRate, channels: channels);
       default:
+        // Unsupported codec - use PCM passthrough as fallback
+        debugPrint('[AudioTranscoderFactory] Unsupported codec: $sourceCodec, using PCM fallback');
         return PcmToWavTranscoder(sampleRate: sampleRate, channels: channels);
     }
   }
 
   /// Creates transcoder that outputs raw PCM bytes (no WAV header)
   /// Used for streaming WebSocket APIs that expect raw audio
+  ///
+  /// **IMPORTANT**: Offline mode requires Android 13+ for LC3 codec support.
   static IAudioTranscoder createToRawPcm({
     required BleAudioCodec sourceCodec,
     required int sampleRate,
@@ -466,12 +322,11 @@ class AudioTranscoderFactory {
       case BleAudioCodec.pcm8:
       case BleAudioCodec.pcm16:
         return RawPcmTranscoder(sampleRate: sampleRate, channels: channels);
-      case BleAudioCodec.opus:
-      case BleAudioCodec.opusFS320:
-        return OpusToRawPcmTranscoder(sampleRate: sampleRate, channels: channels);
       case BleAudioCodec.lc3FS1030:
         return Lc3ToRawPcmTranscoder(sampleRate: sampleRate, channels: channels);
       default:
+        // Unsupported codec - use raw PCM passthrough as fallback
+        debugPrint('[AudioTranscoderFactory] Unsupported codec: $sourceCodec, using raw PCM fallback');
         return RawPcmTranscoder(sampleRate: sampleRate, channels: channels);
     }
   }

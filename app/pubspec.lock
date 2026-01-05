@@ -1088,14 +1088,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.0.5"
-  inject_js:
-    dependency: transitive
-    description:
-      name: inject_js
-      sha256: "849eacfd4b7e9182a7e743843a820d74bf1abcb692bdbe09e34ef0f753ad7227"
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.1.0"
   integration_test:
     dependency: "direct dev"
     description: flutter
@@ -1391,65 +1383,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "2.1.0"
-  opus_dart:
-    dependency: "direct main"
-    description:
-      path: "."
-      ref: dev
-      resolved-ref: e2202b0f38cf6c9e70ab7807b4cdaa3304b145ec
-      url: "https://github.com/mdmohsin7/opus_dart.git"
-    source: git
-    version: "3.0.1"
-  opus_flutter:
-    dependency: "direct main"
-    description:
-      name: opus_flutter
-      sha256: "86edfdab1220d64bd7daa3e9bda1785cc0c8c793629e89f34a2a87bdfce57e25"
-      url: "https://pub.dev"
-    source: hosted
-    version: "3.0.3"
-  opus_flutter_android:
-    dependency: "direct overridden"
-    description:
-      path: opus_flutter_android
-      ref: HEAD
-      resolved-ref: c3e5118079075c351ec8eb2cf975434e458bad59
-      url: "https://github.com/mdmohsin7/opus_flutter.git"
-    source: git
-    version: "3.0.1"
-  opus_flutter_ios:
-    dependency: "direct overridden"
-    description:
-      path: opus_flutter_ios
-      ref: dev
-      resolved-ref: "04696ff930a464bd47677026d45c3c3004f6daab"
-      url: "https://github.com/mdmohsin7/opus_flutter.git"
-    source: git
-    version: "3.0.0"
-  opus_flutter_platform_interface:
-    dependency: transitive
-    description:
-      name: opus_flutter_platform_interface
-      sha256: "41180b74f1dacc131270d49815fd4eb46bd7cc5ad57aac84eab748d08de59138"
-      url: "https://pub.dev"
-    source: hosted
-    version: "3.0.0"
-  opus_flutter_web:
-    dependency: transitive
-    description:
-      name: opus_flutter_web
-      sha256: "037a4cdb27c3a1c05c85aed3dbe0a4b8c2f49ccce33cef259ef34f1815af6785"
-      url: "https://pub.dev"
-    source: hosted
-    version: "3.0.3"
-  opus_flutter_windows:
-    dependency: "direct main"
-    description:
-      name: opus_flutter_windows
-      sha256: "6a26862dd331c9c4b5e4c805efe3dd4e4a049e4a18bee230d994c25d72928a3b"
-      url: "https://pub.dev"
-    source: hosted
-    version: "3.0.0"
   os_detect:
     dependency: transitive
     description:
@@ -2279,14 +2212,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "15.0.2"
-  wasm_ffi:
-    dependency: transitive
-    description:
-      name: wasm_ffi
-      sha256: f4539052e4d80575bb4820c836a2d6400af061b71c1605af60ebfb30b7c5369a
-      url: "https://pub.dev"
-    source: hosted
-    version: "2.0.7"
   watcher:
     dependency: transitive
     description:
@@ -2311,14 +2236,6 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.1"
-  web_ffi:
-    dependency: transitive
-    description:
-      name: web_ffi
-      sha256: "48ef8037f7bc051d11b88d0f2903e02bec21092c51833d37c3361c36e3edc4f7"
-      url: "https://pub.dev"
-    source: hosted
-    version: "0.7.2"
   web_socket:
     dependency: transitive
     description:

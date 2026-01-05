@@ -55,8 +55,7 @@ import 'package:omi/utils/enums.dart';
 import 'package:omi/utils/logger.dart';
 import 'package:omi/utils/platform/platform_manager.dart';
 import 'package:omi/utils/platform/platform_service.dart';
-import 'package:opus_dart/opus_dart.dart';
-import 'package:opus_flutter/opus_flutter.dart' as opus_flutter;
+// Opus packages removed - LC3-only support for offline mode (Spec 002)
 import 'package:provider/provider.dart';
 import 'package:talker_flutter/talker_flutter.dart';
 import 'package:window_manager/window_manager.dart';
@@ -87,7 +86,7 @@ Future _init() async {
   await SharedPreferencesUtil.init();
 
   // Single-user mode: No authentication
-  if (PlatformService.isMobile) initOpus(await opus_flutter.load());
+  // Opus initialization removed - LC3-only support for offline mode (Spec 002)
 
   await GrowthbookUtil.init();
   if (!PlatformService.isWindows) {

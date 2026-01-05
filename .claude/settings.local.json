@@ -37,7 +37,10 @@
       "Bash(flutter build:*)",
       "Bash(.restart-backend.bat)",
       "Bash(cmd //c restart-backend.bat)",
-      "Bash(taskkill //F //PID 79004)"
+      "Bash(taskkill //F //PID 79004)",
+      "Bash(lean-spec search:*)",
+      "Bash(lean-spec link:*)",
+      "Bash(flutter test:*)"
     ]
   }
 }
