@@ -1,10 +1,7 @@
 import json
 import os
 
-import firebase_admin
 from fastapi import FastAPI
-
-from modal import Image, App, asgi_app, Secret
 from routers import (
     workflow,
     chat,
@@ -49,14 +46,24 @@ from routers.v2 import settings as v2_settings
 
 from utils.other.timeout import TimeoutMiddleware
 
-if os.environ.get('SERVICE_ACCOUNT_JSON'):
-    service_account_info = json.loads(os.environ["SERVICE_ACCOUNT_JSON"])
-    credentials = firebase_admin.credentials.Certificate(service_account_info)
-    firebase_admin.initialize_app(credentials)
-else:
-    firebase_admin.initialize_app()
+# Initialize database for v2 API (single-user mode)
+from database.sql_connection import init_database
+
+# Firebase initialization (only for multi-user/legacy mode)
+if os.getenv('SINGLE_USER_MODE', 'true').lower() != 'true':
+    import firebase_admin
+    if os.environ.get('SERVICE_ACCOUNT_JSON'):
+        service_account_info = json.loads(os.environ["SERVICE_ACCOUNT_JSON"])
+        credentials = firebase_admin.credentials.Certificate(service_account_info)
+        firebase_admin.initialize_app(credentials)
+    else:
+        firebase_admin.initialize_app()
 
 app = FastAPI()
+
+# Initialize database tables for v2 API (single-user mode)
+# This creates tables if they don't exist and is safe to call multiple times
+init_database()
 
 app.include_router(transcribe.router)
 app.include_router(conversations.router)
@@ -114,24 +121,30 @@ methods_timeout = {
 
 app.add_middleware(TimeoutMiddleware, methods_timeout=methods_timeout)
 
-modal_app = App(
-    name='backend',
-    secrets=[Secret.from_name("gcp-credentials"), Secret.from_name('envs')],
-)
-image = Image.debian_slim().apt_install('ffmpeg', 'git', 'unzip').pip_install_from_requirements('requirements.txt')
+# Modal deployment configuration (only for cloud deployment, not needed for single-user local mode)
+try:
+    from modal import Image, App, asgi_app, Secret
 
+    modal_app = App(
+        name='backend',
+        secrets=[Secret.from_name("gcp-credentials"), Secret.from_name('envs')],
+    )
+    image = Image.debian_slim().apt_install('ffmpeg', 'git', 'unzip').pip_install_from_requirements('requirements.txt')
 
-@modal_app.function(
-    image=image,
-    keep_warm=0,
-    memory=(512, 1024),
-    cpu=2,
-    allow_concurrent_inputs=10,
-    timeout=60 * 10,
-)
-@asgi_app()
-def api():
-    return app
+    @modal_app.function(
+        image=image,
+        keep_warm=0,
+        memory=(512, 1024),
+        cpu=2,
+        allow_concurrent_inputs=10,
+        timeout=60 * 10,
+    )
+    @asgi_app()
+    def api():
+        return app
+except ImportError:
+    # Modal not installed - running in local mode
+    pass
 
 
 paths = ['_temp', '_samples', '_segments', '_speech_profiles']

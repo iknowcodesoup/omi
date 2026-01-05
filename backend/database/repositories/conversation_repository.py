@@ -9,7 +9,7 @@ from typing import List, Optional, Dict, Any
 from sqlalchemy.orm import Session
 from datetime import datetime
 
-from backend.database.sql_models.models import Conversation
+from database.sql_models.models import Conversation
 
 
 class ConversationRepository:

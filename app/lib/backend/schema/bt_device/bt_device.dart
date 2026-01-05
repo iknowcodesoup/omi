@@ -92,7 +92,8 @@ enum BleAudioCodec {
     return this == BleAudioCodec.pcm8 ||
         this == BleAudioCodec.pcm16 ||
         this == BleAudioCodec.opus ||
-        this == BleAudioCodec.opusFS320;
+        this == BleAudioCodec.opusFS320 ||
+        this == BleAudioCodec.lc3FS1030; // Supported via native Android MediaCodec transcoding
   }
 
   /// Get a user-friendly description of why custom STT isn't supported

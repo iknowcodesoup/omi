@@ -14,6 +14,12 @@ def get_user(uid: str):
 
 
 def get_current_user_uid(authorization: str = Header(None)):
+    # SINGLE-USER MODE: Return fixed user ID without authentication
+    # Part of Phase 2 Single-User Transformation
+    if os.getenv('SINGLE_USER_MODE', 'true').lower() == 'true':
+        return 'single-user'
+
+    # Multi-user mode (legacy) - requires authentication
     if authorization and os.getenv('ADMIN_KEY') in authorization:
         return authorization.split(os.getenv('ADMIN_KEY'))[1]
 

@@ -29,7 +29,7 @@ from sqlalchemy import create_engine, Engine
 from sqlalchemy.orm import sessionmaker, Session
 from sqlalchemy.pool import StaticPool
 
-from backend.database.sql_models.models import Base
+from database.sql_models.models import Base
 
 
 # Database configuration from environment

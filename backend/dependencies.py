@@ -8,12 +8,19 @@ import database.mcp_api_key as mcp_api_key_db
 import database.dev_api_key as dev_api_key_db
 from utils.scopes import Scopes, has_scope
 
-bearer_scheme = HTTPBearer()
+bearer_scheme = HTTPBearer(auto_error=False)
 
 
 async def get_current_user_id(
-    credentials: HTTPAuthorizationCredentials = Security(bearer_scheme),
+    credentials: Optional[HTTPAuthorizationCredentials] = Security(bearer_scheme),
 ) -> str:
+    # SINGLE-USER MODE: Return fixed user ID without authentication
+    # TODO: Remove this bypass once fully migrated to V2 API
+    import os
+    if os.environ.get('SINGLE_USER_MODE', 'true').lower() == 'true':
+        return 'single-user'
+
+    # Multi-user mode (legacy)
     if not credentials:
         raise HTTPException(status_code=401, detail="Not authenticated")
     try:

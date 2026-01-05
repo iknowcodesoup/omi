@@ -9,6 +9,7 @@ import 'package:omi/backend/schema/person.dart';
 import 'package:omi/env/env.dart';
 import 'package:omi/models/subscription.dart';
 import 'package:omi/models/user_usage.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 Future<bool> updateUserGeolocation({required Geolocation geolocation}) async {
   var response = await makeApiCall(
@@ -341,15 +342,11 @@ Future<String?> getUserPrimaryLanguage() async {
 }
 
 Future<bool> setUserPrimaryLanguage(String languageCode) async {
-  var response = await makeApiCall(
-    url: '${Env.apiBaseUrl}v1/users/language',
-    headers: {},
-    method: 'PATCH',
-    body: jsonEncode({'language': languageCode}),
-  );
-  if (response == null) return false;
-  debugPrint('setUserPrimaryLanguage response: ${response.body}');
-  return response.statusCode == 200;
+  // For single-user setup, store locally instead of calling API
+  final prefs = await SharedPreferences.getInstance();
+  await prefs.setString('primary_language', languageCode);
+  debugPrint('setUserPrimaryLanguage: stored locally as $languageCode');
+  return true;
 }
 
 Future<bool> setPreferredSummarizationAppServer(String appId) async {

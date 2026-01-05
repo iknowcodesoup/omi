@@ -8,7 +8,7 @@ All operations assume single-user context.
 from typing import List, Optional, Dict, Any
 from sqlalchemy.orm import Session
 
-from backend.database.sql_models.models import Person
+from database.sql_models.models import Person
 
 
 class PersonRepository:

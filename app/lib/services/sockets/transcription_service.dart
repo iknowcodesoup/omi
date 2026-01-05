@@ -245,12 +245,13 @@ class TranscriptSegmentSocketService implements IPureSocketListener {
 class TranscriptSocketServiceFactory {
   TranscriptSocketServiceFactory._();
 
-  /// Codecs supported by custom STT providers
+  /// Codecs supported by custom STT providers (with transcoding)
   static const List<BleAudioCodec> _customSttSupportedCodecs = [
     BleAudioCodec.pcm8,
     BleAudioCodec.pcm16,
     BleAudioCodec.opus,
     BleAudioCodec.opusFS320,
+    BleAudioCodec.lc3FS1030, // Supported via native Android MediaCodec transcoding to PCM
   ];
 
   /// Check if a codec is supported for custom STT

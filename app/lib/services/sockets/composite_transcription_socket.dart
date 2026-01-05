@@ -57,18 +57,25 @@ class CompositeTranscriptionSocket implements IPureSocket {
     final primaryOk = results[0] && primarySocket.status == PureSocketStatus.connected;
     final secondaryOk = results[1] && secondarySocket.status == PureSocketStatus.connected;
 
-    if (primaryOk && secondaryOk) {
+    // For on-device transcription, primary socket is sufficient
+    // Secondary socket (backend) is optional for conversation processing
+    if (primaryOk) {
       _status = PureSocketStatus.connected;
-      CustomSttLogService.instance.info('Composite', 'Both sockets connected');
+      if (secondaryOk) {
+        CustomSttLogService.instance.info('Composite', 'Both sockets connected');
+      } else {
+        CustomSttLogService.instance.warning('Composite', 'Primary connected, secondary failed (operating on-device only)');
+      }
       DebugLogManager.logEvent('composite_socket_connected', {
         'primary_status': primarySocket.status.toString(),
         'secondary_status': secondarySocket.status.toString(),
+        'mode': secondaryOk ? 'full' : 'on_device_only',
       });
       onConnected();
       return true;
     }
 
-    // Either failed - disconnect both and fail
+    // Primary failed - cannot proceed
     CustomSttLogService.instance.error(
       'Composite',
       'Connection failed - primary: $primaryOk, secondary: $secondaryOk',

@@ -9,9 +9,9 @@ from typing import Optional, List
 from datetime import datetime
 from sqlalchemy.orm import Session
 
-from backend.database.sql_connection import get_db_session
-from backend.database.repositories import ChatRepository
-from backend.database.sql_models.models import ChatSession as ChatSessionModel, Message as MessageModel
+from database.sql_connection import get_db_session
+from database.repositories import ChatRepository
+from database.sql_models.models import ChatSession as ChatSessionModel, Message as MessageModel
 
 # Pydantic models for request/response
 from pydantic import BaseModel

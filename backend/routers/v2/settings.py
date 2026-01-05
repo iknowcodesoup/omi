@@ -8,8 +8,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from typing import Optional, Dict, Any
 from sqlalchemy.orm import Session
 
-from backend.database.sql_connection import get_db_session
-from backend.database.repositories import SettingsRepository
+from database.sql_connection import get_db_session
+from database.repositories import SettingsRepository
 
 # Pydantic models for request/response
 from pydantic import BaseModel

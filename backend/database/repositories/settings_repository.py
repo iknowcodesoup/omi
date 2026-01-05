@@ -8,7 +8,7 @@ All settings are global (no user_id scoping).
 from typing import Optional, Dict
 from sqlalchemy.orm import Session
 
-from backend.database.sql_models.models import Setting
+from database.sql_models.models import Setting
 
 
 class SettingsRepository:

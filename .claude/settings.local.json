@@ -22,7 +22,22 @@
       "Bash(flutter pub get:*)",
       "Bash(flutter config:*)",
       "Bash(flutter create:*)",
-      "Bash(flutter run:*)"
+      "Bash(flutter run:*)",
+      "Bash(PYTHONPATH=. python -m pytest:*)",
+      "Bash(netstat:*)",
+      "Bash(findstr:*)",
+      "Bash(tasklist:*)",
+      "Bash(ls:*)",
+      "Bash(if [ -f .env ])",
+      "Bash(then echo \".env exists\")",
+      "Bash(else echo \".env does not exist - may need to create from .env.template\")",
+      "Bash(fi)",
+      "Bash(SINGLE_USER_MODE=true uvicorn:*)",
+      "Bash(set SINGLE_USER_MODE=true)",
+      "Bash(flutter build:*)",
+      "Bash(.restart-backend.bat)",
+      "Bash(cmd //c restart-backend.bat)",
+      "Bash(taskkill //F //PID 79004)"
     ]
   }
 }
